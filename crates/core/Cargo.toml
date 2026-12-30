@@ -1,0 +1,18 @@
+[package]
+name = "pibby-core"
+description = "Pixel art, glitch engine and cursor file writers for the Pibby Glitch Cursor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+flate2.workspace = true
+png = "0.18"
+tar.workspace = true
+
+[dev-dependencies]
+crc32fast = "1"
+
+[lints]
+workspace = true

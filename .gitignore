@@ -1,7 +1,8 @@
 # build scratch
-build/
-__pycache__/
-*.spec
+/target/
+
+# picks the right toolchain on a Windows PC whose default is windows-gnu; would break Linux
+/rust-toolchain.toml
 
 # app binaries ship as GitHub Release downloads, not in the repo
 dist/*.exe
