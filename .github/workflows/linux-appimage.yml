@@ -14,12 +14,14 @@ on:
         required: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   appimage:
-    # Older Ubuntu = older glibc, so the AppImage runs on more distros
-    runs-on: ubuntu-22.04
+    # The machine can be new, but the build happens inside an older Ubuntu:
+    # older Ubuntu = older glibc, so the AppImage runs on more distros
+    runs-on: ubuntu-24.04
+    container: ubuntu:22.04
     env:
       APPIMAGE_EXTRACT_AND_RUN: "1"   # run appimagetool / the AppImage without FUSE
     steps:
@@ -37,12 +39,20 @@ jobs:
           fi
           echo "Tag $TAG matches the app's version"
 
-      - name: Install Rust, a virtual display and the libraries the window needs
+      # The container starts out nearly empty
+      - name: Install build tools, a virtual display and the libraries the window needs
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
-          sudo apt-get update
-          sudo apt-get install -y xvfb libgl1 libegl1 libgl1-mesa-dri libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl desktop-file-utils file pkg-config unzip wget xauth xvfb \
+            libegl1 libgl1 libgl1-mesa-dri libx11-xcb1 libxcursor1 libxi6 libxkbcommon-x11-0 libxrandr2
+
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+          echo "${CARGO_HOME:-$HOME/.cargo}/bin" >> "$GITHUB_PATH"
 
       - name: Get appimagetool
         run: |
@@ -81,9 +91,21 @@ jobs:
           name: PibbyGlitchCursorInstaller-x86_64.AppImage
           path: dist/PibbyGlitchCursorInstaller-x86_64.AppImage
 
+  # A job of its own, so that only this step may change releases
+  attach:
+    needs: appimage
+    if: github.event_name == 'release' || inputs.tag != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: PibbyGlitchCursorInstaller-x86_64.AppImage
+
       - name: Attach to release
-        if: github.event_name == 'release' || inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
-        run: gh release upload "$TAG" dist/PibbyGlitchCursorInstaller-x86_64.AppImage --clobber
+        run: gh release upload "$TAG" PibbyGlitchCursorInstaller-x86_64.AppImage --clobber
