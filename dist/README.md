@@ -7,7 +7,7 @@
 
 A fully glitched, animated pointer set.
 
-**The normal arrow** uses `images/cursor/mouse (1..10).png` unchanged and behaves the way `scripts/cursor.lua` does:
+**The normal arrow** uses `images/cursor/mouse (1..10).png` unchanged and behaves the way the original animation script does:
 
 - 10 frames, played 1 → 10 and then looping
 - one frame per game update at 60 fps (about 16.7 ms per frame)
@@ -23,7 +23,7 @@ Help, working, location and person are your arrow frames with a glitching badge,
 
 All pointers are 1:1 pixels at normal size, with exact 2×/3×/4× copies for HiDPI screens.
 
-Rebuild with `python build_cursors.py` (needs Pillow). The art and glitch engine for the extra pointers are in `glitch_pointers.py`.
+Rebuild with `cargo xtask cursors` (needs [Rust](https://rustup.rs)). The art and glitch engine for the extra pointers are in `crates/core`.
 
 ## Easiest: the installer app
 
@@ -76,13 +76,13 @@ To install it by hand, extract `linux/PibbyGlitchCursor.tar.gz` into `~/.icons/`
 
 ## Building the installer app
 
-From the project folder, with Python 3, Pillow and PyInstaller installed (`pip install pillow pyinstaller`), run:
+From the project folder, with [Rust](https://rustup.rs) installed, run:
 
 ```sh
-python build_installer.py
+cargo xtask installer
 ```
 
-- **On Windows** this produces `dist/PibbyGlitchCursorInstaller.exe`.
-- **On Linux** it produces `dist/PibbyGlitchCursorInstaller-x86_64.AppImage`. This also needs `python3-tk` and `appimagetool`. Put `appimagetool` in your PATH, or place `appimagetool-x86_64.AppImage` from https://github.com/AppImage/appimagetool/releases next to the script.
+- **On Windows** this produces `dist/PibbyGlitchCursorInstaller.exe`. It needs the `stable-x86_64-pc-windows-msvc` toolchain and the Visual Studio C++ Build Tools.
+- **On Linux** it produces `dist/PibbyGlitchCursorInstaller-x86_64.AppImage`. This also needs `appimagetool`. Put it in your PATH, or place `appimagetool-x86_64.AppImage` from https://github.com/AppImage/appimagetool/releases in the project folder and make it executable (`chmod +x`).
 
 You can only build an AppImage on Linux.

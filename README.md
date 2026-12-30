@@ -29,31 +29,37 @@ To install without the app, see [dist/README.md](dist/README.md).
 
 ## Build from source
 
-You need Python 3 with tkinter, and `pip install pillow pyinstaller`. Then:
+Everything is written in [Rust](https://rustup.rs). With Rust installed, run these in the project folder:
 
 ```sh
-python build_cursors.py      # cursor files -> dist/windows, dist/linux
-python build_installer.py    # installer app -> dist/ (.exe on Windows, .AppImage on Linux)
+cargo run -p pibby-installer    # try the installer app without packaging it
+cargo test --workspace          # run all the tests; they never touch your own cursors
+cargo xtask cursors             # cursor files -> dist/windows, dist/linux
+cargo xtask credits             # credits list -> CREDITS.md
+cargo xtask installer           # installer app -> dist/ (.exe on Windows, .AppImage on Linux)
 ```
+
+- **Windows** needs Rust's `stable-x86_64-pc-windows-msvc` toolchain and the Visual Studio C++ Build Tools.
+- **Linux** needs `appimagetool` for the AppImage only (see [dist/README.md](dist/README.md#building-the-installer-app)).
 
 | File | What it is |
 |---|---|
-| `images/cursor/`, `scripts/cursor.lua` | The original frames and animation script |
-| `glitch_pointers.py` | Pixel art and glitch engine for the other 16 pointers |
-| `build_cursors.py` | Writes Windows `.ani` files and the Linux Xcursor theme |
-| `installer_gui.py` | The installer app (Windows and Linux) |
-| `credits.py` | The credits list (also used to write `CREDITS.md`) |
+| `images/cursor/` | The original 10 frames |
+| `crates/core/` | Pixel art and glitch engine for the other 16 pointers, the Windows `.ani` and Linux Xcursor files, and the credits list |
+| `crates/installer/src/gui/` | The installer app's windows |
+| `crates/installer/src/backend/` | What the app reads and changes on Windows and Linux |
+| `crates/xtask/` | The `cargo xtask` build commands |
 
 ## Privacy
 
 The installer app is fully offline. It has no accounts, no tracking and no phone-home.
 
 **It does not:**
-- **Connect to the internet.** The app contains no networking code: no update checks, analytics, telemetry or crash reporting. The only way anything goes online is if *you* click a credits link. That opens the page in your own web browser, and the app itself never makes the request.
+- **Connect to the internet.** The app contains no networking code: no update checks, analytics, telemetry or crash reporting. The only way anything goes online is if *you* click a credits link. That opens the page in your own web browser, and the app itself never makes the request. (On Linux, screen readers reach the app through the desktop's own D-Bus, which stays on your computer.)
 - **Collect, send or upload anything.** Nothing leaves your computer.
 - **Need admin rights.** It never asks for them, so it can't change system-wide settings.
-- **Run in the background, start with your computer, or install services.** It runs only while its window is open. On Windows it unpacks itself to a temporary folder while running and deletes that folder when you close it.
-- **Read anything besides cursor settings and its own settings file.** It doesn't look at your files, browsing data, other apps or personal info.
+- **Run in the background, start with your computer, or install services.** It runs only while its window is open.
+- **Read anything besides cursor settings, its own settings file and a system font to draw its text with.** It doesn't look at your files, browsing data, other apps or personal info.
 
 **What it does.** It only changes anything when you click a button or tick box. While its window is open, it re-reads your cursor settings every 2 seconds, so changes you make in system settings show up live.
 
@@ -69,7 +75,7 @@ The installer app is fully offline. It has no accounts, no tracking and no phone
 The backup stays on your computer. It holds your old cursor settings and the file paths they used (which include your username, as all Windows/Linux paths do). Delete the backup folder at any time to remove it.
 
 **You don't have to trust me:**
-- **The app is open source.** It's all in one readable file, [`installer_gui.py`](installer_gui.py), so you can search it for anything network-related yourself.
+- **The app is open source.** Everything it reads or changes is in one small folder, [`crates/installer/src/backend`](crates/installer/src/backend), and the libraries it uses are listed in [`Cargo.toml`](crates/installer/Cargo.toml).
 - **You can build the app yourself** from this source (see *Build from source*). The Linux AppImage is built by the public GitHub Actions workflow in [`.github/workflows`](.github/workflows), not on anyone's PC.
 - **You can check your downloads** against `SHA256SUMS.txt` on each release. On Windows, run `Get-FileHash <file>` in PowerShell. On Linux, run `sha256sum -c SHA256SUMS.txt`.
 - **You can install without any app at all.** Use the plain cursor files and the [manual steps](dist/README.md).
