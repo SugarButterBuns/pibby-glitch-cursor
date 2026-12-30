@@ -76,7 +76,7 @@ The backup stays on your computer. It holds your old cursor settings and the fil
 
 **You don't have to trust me:**
 - **The app is open source.** Everything it reads or changes is in one small folder, [`crates/installer/src/backend`](crates/installer/src/backend), and the libraries it uses are listed in [`Cargo.toml`](crates/installer/Cargo.toml).
-- **You can build the app yourself** from this source (see *Build from source*). The Linux AppImage is built by the public GitHub Actions workflow in [`.github/workflows`](.github/workflows), not on anyone's PC.
+- **You can build the app yourself** from this source (see *Build from source*). The public GitHub Actions workflow in [`.github/workflows`](.github/workflows) builds the Linux AppImage. The one for v1.2.0 is an exception: it was built on the developer's PC, with the build steps from that workflow and in the same Ubuntu 22.04 container.
 - **You can check your downloads** against `SHA256SUMS.txt` on each release. On Windows, run `Get-FileHash <file>` in PowerShell. On Linux, run `sha256sum -c SHA256SUMS.txt`.
 - **You can install without any app at all.** Use the plain cursor files and the [manual steps](dist/README.md).
 
